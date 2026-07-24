@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Ecommerce - {{ title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root { --primary: #2563eb; --bg: #f9fafb; --border: #e5e7eb; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: #111827; }
+        .navbar { background: white; border-bottom: 1px solid var(--border); padding: 1rem 0; }
+        .navbar-brand { font-weight: 700; color: var(--primary) !important; }
+        .nav-link { font-weight: 500; color: #6b7280 !important; margin: 0 10px; }
+        .nav-link.active { color: var(--primary) !important; }
+
+        .card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 30px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .btn-primary { background: var(--primary); border: none; font-weight: 600; padding: 12px 30px; border-radius: 8px; }
+        
+        .history-table thead th { background: #f8fafc; color: #6b7280; font-size: 0.75rem; text-transform: uppercase; padding: 15px; border-bottom: 2px solid var(--border); }
+        .history-table td { padding: 15px; border-bottom: 1px solid var(--border); }
+        .badge-profitable { background: #dcfce7; color: #166534; font-weight: 700; padding: 6px 12px; border-radius: 100px; font-size: 0.75rem; }
+        .badge-loss { background: #fee2e2; color: #991b1b; font-weight: 700; padding: 6px 12px; border-radius: 100px; font-size: 0.75rem; }
+        
+        .form-control { border-radius: 8px; padding: 12px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('predict') }}">AI INSIGHTS</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('predict') }}">Prediction</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('bulk_predict') }}">Bulk Processing</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('chart') }}">Analytics</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('forecast') }}">Forecasting</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('open_powerbi') }}">Power BI</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('history') }}">History</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('retrain') }}">Retrain</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <h2 class="fw-bold mb-4">{{ title }}</h2>
+
+        {% if message %}
+            <div class="alert alert-info border-0 shadow-sm py-3 px-4 mb-4" style="background: #eff6ff; color: #1e40af;">
+                <i class="fas fa-info-circle me-2"></i> {{ message }}
+            </div>
+        {% endif %}
+
+        {% if show_bulk %}
+            <div class="card text-center">
+                <div class="mb-4 text-primary"><i class="fas fa-file-excel fa-4x"></i></div>
+                <h4 class="fw-bold">Bulk AI Prediction</h4>
+                <p class="text-muted mb-4">Upload an Excel (.xlsx) file to process multiple orders at once.</p>
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="col-md-6 mx-auto">
+                        <input type="file" name="file" class="form-control mb-4" accept=".xlsx, .xls">
+                        <button type="submit" class="btn btn-primary w-100">Generate & Download Results</button>
+                    </div>
+                </form>
+            </div>
+        {% endif %}
+
+        {% if history %}
+            <div class="card p-0 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table history-table mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Category</th>
+                                <th>Region</th>
+                                <th>Quantity</th>
+                                <th>Predicted Sales</th>
+                                <th>AI Verdict</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in history %}
+                            <tr>
+                                <td class="text-muted small">{{ item.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td class="fw-bold">{{ item.category }}</td>
+                                <td class="text-muted">{{ item.region }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td class="fw-bold text-primary">${{ item.predicted_sales }}</td>
+                                <td>
+                                    <span class="{{ 'badge-profitable' if 'Profitable' in item.is_profitable else 'badge-loss' }}">
+                                        {{ item.is_profitable }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if chart %}
+            <div class="card p-4">
+                {{ chart|safe }}
+            </div>
+        {% endif %}
+
+        {% if show_retrain %}
+            <div class="card text-center">
+                <div class="mb-4 text-primary"><i class="fas fa-sync fa-4x"></i></div>
+                <h4 class="fw-bold">Neural Model Update</h4>
+                <p class="text-muted mb-4">Update the system with the latest historical data.</p>
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="col-md-6 mx-auto">
+                        <input type="file" name="file" class="form-control mb-4" accept=".csv">
+                        <button type="submit" class="btn btn-primary w-100">Initiate Retraining</button>
+                    </div>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+numpy==1.23.5
+plotly==6.5.0
+xgboost==2.1.4
+pandas==2.3.3
+scikit-learn==1.2.2
+shap
+prophet
+imbalanced-learn
+flask-sqlalchemy
+flask-login
+flask-bcrypt
+flask-wtf
+email-validator
+openpyxl
+fpdf2

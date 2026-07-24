@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Ecommerce - Analytics</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #2563eb; --bg: #f9fafb; --border: #e5e7eb; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: #111827; }
+        .navbar { background: white; border-bottom: 1px solid var(--border); padding: 1rem 0; }
+        .navbar-brand { font-weight: 700; color: var(--primary) !important; }
+        .nav-link { font-weight: 500; color: #6b7280 !important; margin: 0 10px; }
+        
+        .filter-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 25px; margin-bottom: 30px; }
+        .form-label { font-weight: 600; font-size: 0.8rem; color: #6b7280; text-transform: uppercase; }
+        .form-select { border-radius: 8px; padding: 10px; border: 1px solid #d1d5db; }
+        
+        .btn-primary { background: var(--primary); border: none; font-weight: 600; padding: 10px 20px; border-radius: 8px; }
+        .btn-outline { border: 1px solid #d1d5db; background: white; color: #374151; font-weight: 600; padding: 10px 20px; border-radius: 8px; transition: all 0.2s; }
+        .btn-outline:hover { background: #f3f4f6; }
+        
+        .chart-container { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 30px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('predict') }}">AI INSIGHTS</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('predict') }}">Prediction</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('bulk_predict') }}">Bulk Processing</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="{{ url_for('chart') }}">Analytics</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('forecast') }}">Forecasting</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('open_powerbi') }}">Power BI</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('history') }}">History</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <h2 class="fw-bold mb-4">Market Analytics Engine</h2>
+        
+        <div class="filter-card shadow-sm">
+            <form method="POST" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label">Data Region</label>
+                    <select name="region" class="form-select">
+                        {% for region in regions %}
+                            <option value="{{ region }}" {% if region == selected_region %}selected{% endif %}>{{ region }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Product Category</label>
+                    <select name="category" class="form-select">
+                        {% for cat in categories %}
+                            <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Visualization</label>
+                    <select name="chart_type" class="form-select">
+                        <option value="Bar" {% if selected_chart == 'Bar' %}selected{% endif %}>Performance by Category</option>
+                        <option value="Pie" {% if selected_chart == 'Pie' %}selected{% endif %}>Market Segmentation</option>
+                        <option value="Heatmap" {% if selected_chart == 'Heatmap' %}selected{% endif %}>Regional Density</option>
+                        <option value="Line" {% if selected_chart == 'Line' %}selected{% endif %}>Growth Trajectory</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100 py-2">Update Visuals</button>
+                </div>
+            </form>
+            
+            <div class="row g-3 mt-3 border-top pt-3">
+                <div class="col-md-6">
+                    <a href="{{ url_for('export_report', region=selected_region, category=selected_category, format='excel') }}" class="btn btn-outline w-100 text-success">
+                        <i class="fas fa-file-excel me-2"></i> Download Excel Workbook
+                    </a>
+                </div>
+                <div class="col-md-6">
+                    <a href="{{ url_for('export_report', region=selected_region, category=selected_category, format='pdf') }}" class="btn btn-outline w-100 text-danger">
+                        <i class="fas fa-file-pdf me-2"></i> Download Executive PDF
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            {{ chart | safe }}
+        </div>
+    </div>
+</body>
+</html>
